@@ -1,0 +1,22 @@
+# Entorno de Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Logs de cada quien (se quedan locales)
+logs/*.log
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+
+
+# Archivos temporales de Word
+~$*
+
+data/stage2/cache/
+resources/lexicons/LIWC2007.dic
