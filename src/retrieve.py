@@ -76,13 +76,23 @@ def _sentiment_map():
     return sentiment_app.load_predictions()
 
 
-def search(query, content='review', features='unigram', weight='tfidf', top=10, sentiment=None):
-    # EXACTAMENTE la misma función utilizada para producir el corpus normalizado.
-    qnorm = normalize_text(query)
-    if not qnorm:
-        raise ValueError('La consulta no contiene términos tras la normalización.')
-    df, vectorizer, matrix = load_model(content, features, weight)
-    ranking = rank_normalized_query(qnorm, df, vectorizer, matrix)
+def search(query, content='review', features='unigram', weight='tfidf', top=10, sentiment=None, engine='lexical'):
+    if engine == 'semantic':
+        # Etapa III: embeddings E5 sobre el texto original (sin normalizar); ranking completo por coseno.
+        try:
+            import stage3_embeddings as s3
+        except ImportError:
+            from . import stage3_embeddings as s3
+        df, emb, _ = s3.load_index()
+        qnorm = f'(texto original) {query}'
+        ranking = s3.rank_query(query, df, emb)
+    else:
+        # EXACTAMENTE la misma función utilizada para producir el corpus normalizado.
+        qnorm = normalize_text(query)
+        if not qnorm:
+            raise ValueError('La consulta no contiene términos tras la normalización.')
+        df, vectorizer, matrix = load_model(content, features, weight)
+        ranking = rank_normalized_query(qnorm, df, vectorizer, matrix)
     sent = _sentiment_map()
     if sentiment:  # Etapa II: se filtra el ranking completo y luego se toman los `top`
         if sent is None:
@@ -103,8 +113,12 @@ def search(query, content='review', features='unigram', weight='tfidf', top=10, 
 
 
 def print_results(qnorm, results, args, rels=None):
-    print(f'Consulta normalizada: {qnorm}')
-    print(f'Comparación: {args.content} | {args.features} | {args.weight}')
+    if getattr(args, 'engine', 'lexical') == 'semantic':
+        print(f'Consulta: {qnorm}')
+        print('Motor: semántico (Etapa III, embeddings intfloat/multilingual-e5-small + coseno)')
+    else:
+        print(f'Consulta normalizada: {qnorm}')
+        print(f'Motor: léxico (Etapa I) | {args.content} | {args.features} | {args.weight}')
     if getattr(args, 'sentimiento', None):
         print(f'Filtro Etapa II: solo opiniones con sentimiento predicho {args.sentimiento}')
     for item in results:
@@ -132,7 +146,8 @@ def run_benchmark_queries(args):
         print(f'{row.query_id} | nivel {row.difficulty_level} ({LEVEL[row.difficulty_level]}) | {row.query}')
         print('#' * 100)
         try:
-            qnorm, results = search(row.query, args.content, args.features, args.weight, args.top)
+            qnorm, results = search(row.query, args.content, args.features, args.weight, args.top,
+                                    engine=args.engine)
         except ValueError as e:
             print(e); summary.append((row.query_id, row.query, 0, len(rels))); continue
         print_results(qnorm, results, args, rels)
@@ -142,7 +157,8 @@ def run_benchmark_queries(args):
         summary.append((row.query_id, row.query, hits, len(rels)))
     if len(summary) > 1:
         print('\n' + '=' * 100)
-        print(f'RESUMEN | {args.content} | {args.features} | {args.weight}')
+        print(f'RESUMEN | {args.engine} | ' + ('embeddings' if args.engine == 'semantic'
+                                                  else f'{args.content} | {args.features} | {args.weight}'))
         print('=' * 100)
         for qid, text, hits, n in sorted(summary, key=lambda x: -x[2]):
             print(f'{qid}  P@{args.top} {hits / args.top:.2f}  ({hits}/{args.top}, {n} relevantes)  {text}')
@@ -159,6 +175,8 @@ def main():
     parser.add_argument('--features', choices=['unigram', 'bigram'], default='unigram')
     parser.add_argument('--weight', choices=['frequency', 'binary', 'tfidf'], default='tfidf')
     parser.add_argument('--top', type=int, default=10)
+    parser.add_argument('--engine', choices=['lexical', 'semantic'], default='lexical',
+                        help='Etapa III: lexical = mejor VSM de la Etapa I; semantic = embeddings')
     parser.add_argument('--sentimiento', choices=['positivo', 'negativo'],
                         help='Etapa II: mostrar solo opiniones con ese sentimiento predicho')
     args = parser.parse_args()
@@ -166,7 +184,8 @@ def main():
         parser.error('--top debe ser positivo')
     if args.nivel or args.qid:
         return run_benchmark_queries(args)
-    qnorm, results = search(args.query, args.content, args.features, args.weight, args.top, args.sentimiento)
+    qnorm, results = search(args.query, args.content, args.features, args.weight, args.top, args.sentimiento,
+                            engine=args.engine)
     print_results(qnorm, results, args)
 
 

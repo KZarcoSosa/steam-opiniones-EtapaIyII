@@ -22,6 +22,15 @@ Interfaz del proyecto (sección 10: comandos claramente separados).
     python main.py sentiment predict|metrics|experiments|errors
     python main.py search --query "..." --sentimiento negativo
 
+  Etapa III (embeddings y ajuste fino de un Transformer)
+    python main.py embeddings index            # un vector por documento (multilingual-e5-small)
+    python main.py embeddings benchmark        # 15 consultas y comparación con la mejor Etapa I
+    python main.py search --engine semantic --query "..."   # o --engine lexical (Etapa I)
+    python main.py finetune                    # FT01-FT03 con train, selección por macro-F1 en dev
+    python main.py finetune-test               # evaluación única en test y comparación con la Etapa II
+    python main.py classify --text "..." | --id 57
+    python main.py stage3                      # resumen de recuperación y clasificación
+
 Cada comando solo llama al script correspondiente en src/, que también se
 puede ejecutar por separado.
 """
@@ -46,6 +55,12 @@ COMMANDS = {
     "final-test": "sentiment_final.py",
     "sentiment": "sentiment_app.py",
     "incremental": "sentiment_incremental.py",
+    # Etapa III
+    "embeddings": "stage3_embeddings.py",
+    "finetune": "stage3_finetune.py",
+    "finetune-test": "stage3_final.py",
+    "classify": ("stage3_app.py", "classify"),
+    "stage3": ("stage3_app.py", "summary"),
 }
 
 
@@ -54,6 +69,9 @@ def main():
         print(__doc__)
         sys.exit(1)
     script, extra = COMMANDS[sys.argv[1]], sys.argv[2:]
+    if isinstance(script, tuple):
+        script, *prefix = script
+        extra = [*prefix, *extra]
     sys.exit(subprocess.call([sys.executable, str(SRC / script), *extra]))
 
 

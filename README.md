@@ -1,4 +1,4 @@
-# Recuperación de opiniones de Steam — PLN, Práctica II (Etapas I y II)
+# Recuperación de opiniones de Steam — PLN, Práctica II (Etapas I, II y III)
 
 Buscador de opiniones con el **Modelo de Espacio Vectorial (VSM)** y **similitud coseno** sobre **492 reseñas de Steam en español** de **12 videojuegos**. El usuario escribe un aspecto o experiencia en texto libre y el sistema devuelve el **Top-10** de reseñas más parecidas.
 
@@ -7,6 +7,7 @@ Buscador de opiniones con el **Modelo de Espacio Vectorial (VSM)** y **similitud
 📄 **Reporte Etapa I:** [`docs/reporte.pdf`](docs/reporte.pdf)  
 📄 **Reporte Etapa II:** [`docs/reporte_etapa2.pdf`](docs/reporte_etapa2.pdf)   
  La documentación de la Etapa II (análisis de sentimiento) está en la [última sección](#etapa-ii--análisis-de-sentimiento-supervisado) de este README.
+ La documentación de la Etapa III (embeddings y ajuste fino) está en la [sección final](#etapa-iii--recuperación-semántica-y-ajuste-fino-de-un-transformer).
 
 
 ---
@@ -188,3 +189,49 @@ En dev, MultinomialNB (C030, lemas + negación) obtuvo 0.7432 y LogisticRegressi
 | Pruebas | `python -m pytest -q tests` |
 
 `labels`, `experiments` y `final-test` se niegan a repetirse para proteger el protocolo (particiones fijas y test usado una sola vez). `resources/lexicons/LIWC2007.dic` no se incluye en el repositorio por su licencia.
+
+---
+
+# Etapa III — Recuperación semántica y ajuste fino de un Transformer
+
+| Tarea | Modelo | Comparación |
+|---|---|---|
+| **A. Recuperación con embeddings** | `intfloat/multilingual-e5-small` (sin ajuste fino), prefijos `query:` / `passage:` | Mejor configuración léxica de la Etapa I (`review \| unigram \| tfidf`) con las 15 consultas y los qrels congelados |
+| **B. Ajuste fino supervisado** | `distilbert/distilbert-base-multilingual-cased` + cabeza de clasificación (`AutoModelForSequenceClassification` + `Trainer`) | Mejor clasificador de la Etapa II (LinearSVC C014) en la misma partición de test |
+
+- **Mismos datos:** 492 reseñas con los mismos IDs; particiones train/dev/test (344/74/74) y etiquetas de la Etapa II (`rating=0 → negative`, `rating=1 → positive`). El `rating` es solo metadato, nunca entrada.
+- **Embeddings:** texto original de la reseña (sin stemming, stopwords ni lematización). Reseñas de más de 512 tokens: fragmentos de ≤ 512 tokens, promedio de sus vectores y renormalización (un vector por documento).
+- **Ajuste fino:** `max_length` 256 (truncado a la derecha, relleno dinámico por lote), lote 16, semilla 42, AdamW con decaimiento 0.01 y calentamiento del 10 %. FT01 = lr 2e-5 / 2 épocas, FT02 = lr 3e-5 / 3 épocas, FT03 = lr 3e-5 / 5 épocas. Selección por macro-F1 en dev; se conserva el checkpoint seleccionado (entrenado con train) y test se evalúa **una sola vez** (`data/stage3/final_test_done.json`).
+- **Métricas:** las mismas definiciones de la Etapa I (`src/benchmark.py`: P/R/F1/RR con relevancia > 0, nDCG con ganancia 2^rel − 1) y de la Etapa II (accuracy, macro-P/R/F1, F1 por clase, matriz de confusión).
+
+## Cómo correrla
+
+La forma más sencilla es el cuaderno [`notebooks/etapa3_colab.ipynb`](notebooks/etapa3_colab.ipynb) en Google Colab con GPU T4 (clona el repo, instala dependencias, corre todo y descarga los resultados). En local:
+
+| Comando | Qué hace |
+|---|---|
+| `python main.py embeddings index` | Un vector por documento → `models/stage3/embeddings.npy` |
+| `python main.py embeddings benchmark` | Top-10 de las 15 consultas, métricas y comparación con la Etapa I |
+| `python main.py search --engine semantic --query "..."` | Búsqueda semántica (Top-10 con ID y coseno); `--engine lexical` usa la Etapa I; también `--qid Q11` o `--nivel 3` |
+| `python main.py finetune` | FT01–FT03 con train, evaluación en dev y selección |
+| `python main.py finetune-test` | Evaluación única en test y comparación con la Etapa II |
+| `python main.py classify --text "..."` / `--id 57` | Clase predicha por el modelo ajustado para un texto nuevo o una reseña del corpus |
+| `python main.py stage3` | Resumen: comparación de recuperación y métricas de clasificación |
+
+El checkpoint ajustado (~520 MB) no se sube a GitHub por su tamaño; para usar `classify` se descomprime `stage3_modelo.zip` en la raíz del repo (queda en `models/stage3/finetuned/`) o se reentrena con `python main.py finetune` (mismo script, semilla y datos).
+
+## Dónde está cada entregable (sección 11 de la Etapa III)
+
+| Entregable | Archivo |
+|---|---|
+| Rankings con embeddings | `data/stage3/embeddings_rankings.tsv` |
+| Comparación por consulta y promedios | `data/stage3/retrieval_comparison.tsv`, `data/stage3/retrieval_averages.tsv` |
+| Casos por consulta (mejora / empeora) | `data/stage3/retrieval_cases.tsv` |
+| Experimentos de ajuste fino | `data/stage3/fine_tuning_experiments.tsv`, `data/stage3/fine_tuning_details.json` |
+| Predicciones finales en test | `data/stage3/classification_predictions.tsv` |
+| Métricas (dev del seleccionado y test) | `data/stage3/classification_metrics.tsv`, `data/stage3/classification_comparison.tsv` |
+| Errores en test y cambios frente a la Etapa II | `data/stage3/test_errors.tsv`, `data/stage3/test_changes.tsv` |
+| Longitud en tokens y truncado | `data/stage3/token_lengths.tsv` |
+| Entorno, versiones, GPU y tiempos | `models/stage3/embeddings_meta.json`, `data/stage3/fine_tuning_details.json`, `data/stage3/final_test_done.json` |
+| Código | `src/stage3_*.py`, `notebooks/etapa3_colab.ipynb` |
+

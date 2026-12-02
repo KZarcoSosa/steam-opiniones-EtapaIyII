@@ -20,3 +20,6 @@ Thumbs.db
 
 data/stage2/cache/
 resources/lexicons/LIWC2007.dic
+# Etapa III: checkpoints pesados (el seleccionado se guarda en Drive)
+models/stage3/runs/
+models/stage3/finetuned/
