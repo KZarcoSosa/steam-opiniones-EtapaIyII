@@ -1,0 +1,22 @@
+{
+  "experiment_id": "FT03",
+  "evaluated_utc": "2026-12-02T03:03:36Z",
+  "test_docs": 74,
+  "inference_seconds": 0.75,
+  "environment": {
+    "python": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "utc": "2026-12-02T03:03:36Z",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "sklearn": "1.6.1",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.22.1",
+    "sentence_transformers": "5.7.0",
+    "accelerate": "1.15.0",
+    "datasets": "4.8.5",
+    "cuda": true,
+    "gpu": "Tesla T4",
+    "cpu_count": 2
+  }
+}

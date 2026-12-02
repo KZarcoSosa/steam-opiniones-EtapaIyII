@@ -1,0 +1,3 @@
+experiment_id	model	split	accuracy	macro_precision	macro_recall	macro_f1	precision_negative	precision_positive	recall_negative	recall_positive	f1_negative	f1_positive	support_negative	support_positive	cm_tn	cm_fp	cm_fn	cm_tp
+FT03	Fine-tuned	dev	0.729730	0.729730	0.730403	0.729532	0.702703	0.756757	0.742857	0.717949	0.722222	0.736842	35	39	26	9	11	28
+FT03	Fine-tuned	test	0.770270	0.770270	0.770468	0.770228	0.756757	0.783784	0.777778	0.763158	0.767123	0.773333	36	38	28	8	9	29

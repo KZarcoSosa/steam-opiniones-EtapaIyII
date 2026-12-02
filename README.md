@@ -6,6 +6,7 @@ Buscador de opiniones con el **Modelo de Espacio Vectorial (VSM)** y **similitud
 
 📄 **Reporte Etapa I:** [`docs/reporte.pdf`](docs/reporte.pdf)  
 📄 **Reporte Etapa II:** [`docs/reporte_etapa2.pdf`](docs/reporte_etapa2.pdf)   
+📄 **Reporte Etapa III:** [`docs/reporte_etapa3.pdf`](docs/reporte_etapa3.pdf)  
  La documentación de la Etapa II (análisis de sentimiento) está en la [última sección](#etapa-ii--análisis-de-sentimiento-supervisado) de este README.
  La documentación de la Etapa III (embeddings y ajuste fino) está en la [sección final](#etapa-iii--recuperación-semántica-y-ajuste-fino-de-un-transformer).
 
@@ -199,9 +200,33 @@ En dev, MultinomialNB (C030, lemas + negación) obtuvo 0.7432 y LogisticRegressi
 | **A. Recuperación con embeddings** | `intfloat/multilingual-e5-small` (sin ajuste fino), prefijos `query:` / `passage:` | Mejor configuración léxica de la Etapa I (`review \| unigram \| tfidf`) con las 15 consultas y los qrels congelados |
 | **B. Ajuste fino supervisado** | `distilbert/distilbert-base-multilingual-cased` + cabeza de clasificación (`AutoModelForSequenceClassification` + `Trainer`) | Mejor clasificador de la Etapa II (LinearSVC C014) en la misma partición de test |
 
+## Resultados
+
+**Tarea A (15 consultas, promedios):**
+
+| Sistema | P@10 | R@10 | F1@10 | MRR | nDCG@10 |
+|---|---|---|---|---|---|
+| Etapa I mejor (`review \| unigram \| tfidf`) | **0.273** | **0.228** | **0.248** | **0.591** | **0.274** |
+| Embeddings (`multilingual-e5-small`) | 0.147 | 0.122 | 0.133 | 0.292 | 0.136 |
+
+Los embeddings no superan a la Etapa I (solo mejoran Q05). Las causas principales son el sesgo hacia reseñas largas al promediar fragmentos y los juicios de relevancia incompletos (detalle por nivel y casos en el reporte, sección 3).
+
+**Tarea B (misma partición de test, 74 reseñas):**
+
+| Modelo | Dev macro-F1 | Test accuracy | Test macro-F1 |
+|---|---|---|---|
+| Etapa II mejor (LinearSVC C014) | **0.7432** | 0.7432 | 0.7421 |
+| Ajuste fino FT03 (DistilBERT multilingüe, lr 3e-5, 5 épocas) | 0.7295 | **0.7703** | **0.7702** |
+
+El ajuste fino mejora en test (sobre todo la clase negativa), pero la diferencia no es concluyente (McNemar p = 0.85; en dev el orden es el contrario).
+
+📄 **Reporte Etapa III:** [`docs/reporte_etapa3.pdf`](docs/reporte_etapa3.pdf) (versión editable: [`docs/reporte_etapa3.docx`](docs/reporte_etapa3.docx))
+
+## Protocolo
+
 - **Mismos datos:** 492 reseñas con los mismos IDs; particiones train/dev/test (344/74/74) y etiquetas de la Etapa II (`rating=0 → negative`, `rating=1 → positive`). El `rating` es solo metadato, nunca entrada.
 - **Embeddings:** texto original de la reseña (sin stemming, stopwords ni lematización). Reseñas de más de 512 tokens: fragmentos de ≤ 512 tokens, promedio de sus vectores y renormalización (un vector por documento).
-- **Ajuste fino:** `max_length` 256 (truncado a la derecha, relleno dinámico por lote), lote 16, semilla 42, AdamW con decaimiento 0.01 y calentamiento del 10 %. FT01 = lr 2e-5 / 2 épocas, FT02 = lr 3e-5 / 3 épocas, FT03 = lr 3e-5 / 5 épocas. Selección por macro-F1 en dev; se conserva el checkpoint seleccionado (entrenado con train) y test se evalúa **una sola vez** (`data/stage3/final_test_done.json`).
+- **Ajuste fino:** `max_length` 256 (truncado a la derecha, relleno dinámico por lote), lote 16, semilla 42, AdamW con decaimiento 0.01 y calentamiento del 10 %. FT01 = lr 2e-5 / 2 épocas, FT02 = lr 3e-5 / 3 épocas, FT03 = lr 3e-5 / 5 épocas (seleccionado). Selección por macro-F1 en dev; se conserva el checkpoint seleccionado (entrenado con train) y test se evalúa **una sola vez** (`data/stage3/final_test_done.json`).
 - **Métricas:** las mismas definiciones de la Etapa I (`src/benchmark.py`: P/R/F1/RR con relevancia > 0, nDCG con ganancia 2^rel − 1) y de la Etapa II (accuracy, macro-P/R/F1, F1 por clase, matriz de confusión).
 
 ## Cómo correrla
@@ -218,7 +243,7 @@ La forma más sencilla es el cuaderno [`notebooks/etapa3_colab.ipynb`](notebooks
 | `python main.py classify --text "..."` / `--id 57` | Clase predicha por el modelo ajustado para un texto nuevo o una reseña del corpus |
 | `python main.py stage3` | Resumen: comparación de recuperación y métricas de clasificación |
 
-El checkpoint ajustado (~520 MB) no se sube a GitHub por su tamaño; para usar `classify` se descomprime `stage3_modelo.zip` en la raíz del repo (queda en `models/stage3/finetuned/`) o se reentrena con `python main.py finetune` (mismo script, semilla y datos).
+El checkpoint ajustado (~520 MB) no se sube a GitHub por su tamaño; para usar `classify` se descomprime `stage3_modelo.zip` (carpeta `PLN_Etapa3` del Drive del equipo) en la raíz del repo (queda en `models/stage3/finetuned/`) o se reentrena con `python main.py finetune` (mismo script, semilla y datos).
 
 ## Dónde está cada entregable (sección 11 de la Etapa III)
 
@@ -232,6 +257,7 @@ El checkpoint ajustado (~520 MB) no se sube a GitHub por su tamaño; para usar `
 | Métricas (dev del seleccionado y test) | `data/stage3/classification_metrics.tsv`, `data/stage3/classification_comparison.tsv` |
 | Errores en test y cambios frente a la Etapa II | `data/stage3/test_errors.tsv`, `data/stage3/test_changes.tsv` |
 | Longitud en tokens y truncado | `data/stage3/token_lengths.tsv` |
+| Diagnóstico posterior de agregación (no cambia el sistema) | `tools/diag_agregacion_embeddings.py` |
 | Entorno, versiones, GPU y tiempos | `models/stage3/embeddings_meta.json`, `data/stage3/fine_tuning_details.json`, `data/stage3/final_test_done.json` |
 | Código | `src/stage3_*.py`, `notebooks/etapa3_colab.ipynb` |
 

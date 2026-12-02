@@ -1,0 +1,5 @@
+model	experiment_id	split	accuracy	macro_precision	macro_recall	macro_f1	f1_negative	f1_positive	cm_tn	cm_fp	cm_fn	cm_tp
+Stage II best (LinearSVC C014)	C014	dev	0.7432	0.7442	0.7447	0.7432	0.7397	0.7467	27	8	11	28
+Fine-tuned FT03	FT03	dev	0.7297	0.7297	0.7304	0.7295	0.7222	0.7368	26	9	11	28
+Stage II best (LinearSVC C014)	C014	test	0.7432	0.7446	0.7420	0.7421	0.7246	0.7595	25	11	8	30
+Fine-tuned FT03	FT03	test	0.7703	0.7703	0.7705	0.7702	0.7671	0.7733	28	8	9	29

@@ -1,0 +1,4 @@
+experiment_id	checkpoint	max_length	learning_rate	epochs	batch_size	seed	dev_macro_f1	selected	dev_accuracy	dev_macro_precision	dev_macro_recall	train_seconds
+FT01	distilbert/distilbert-base-multilingual-cased	256	2e-05	2	16	42	0.506667	False	0.567568	0.586381	0.550183	15.7
+FT02	distilbert/distilbert-base-multilingual-cased	256	3e-05	3	16	42	0.715749	False	0.716216	0.715643	0.716117	23.3
+FT03	distilbert/distilbert-base-multilingual-cased	256	3e-05	5	16	42	0.729532	True	0.72973	0.72973	0.730403	41.9

@@ -1,0 +1,16 @@
+query_id	difficulty_level	query	d_P_at_10	d_R_at_10	d_F1_at_10	d_RR	d_nDCG_at_10	hits_stage1	hits_embeddings	shared_top10	relevant_only_embeddings	relevant_only_stage1	nonrelevant_only_embeddings	outcome
+Q01	1	errores, bugs y fallos técnicos	-0.300000	-0.250000	-0.272728	0.000000	-0.094830	6	3	2	299 306	339 348 412 257 241	332 223 368 345 329 334	empeora
+Q02	1	mala optimización y bajos FPS	0.000000	-0.000000	0.000000	-0.500000	-0.033948	5	5	5	254 414	257 277	332 485 345	empeora
+Q03	1	opiniones sobre la historia y los personajes	-0.400000	-0.333333	-0.363636	-0.933333	-0.577071	4	0	2		366 358 357 364	345 348 458 486 374 172 334 177	empeora
+Q04	1	música y banda sonora del juego	-0.200000	-0.166666	-0.181818	-0.133333	-0.087954	4	2	4		157 124	345 177 332 401 378 331	empeora
+Q05	1	jugar con amigos en modo cooperativo	0.100000	0.083333	0.090909	0.057143	0.041506	3	4	6	233 242	297	174 63	mejora
+Q06	2	la partida sufre tirones y se ralentiza	-0.100000	-0.083333	-0.090909	-0.166667	-0.103773	1	0	1		284	47 223 121 276 299 177 345 488 49	empeora
+Q07	2	el combate es desafiante para principiantes	0.100000	0.083334	0.090909	-0.107143	-0.000238	1	2	4	142		408 388 141 145 220	empeora
+Q08	2	las mismas tareas terminan cansando	-0.200000	-0.166667	-0.181818	-0.909091	-0.392980	2	0	0		373 375	180 345 121 223 177 353 331 118 333 167	empeora
+Q09	2	vale lo que cuesta pagar por él	-0.300000	-0.250000	-0.272727	-0.800000	-0.335943	4	1	1	444	134 478 311 103	345 458 180 146 446 177 2 336	empeora
+Q10	2	descubrir secretos explorando el mundo	-0.300000	-0.250000	-0.272727	-0.222222	-0.191580	4	1	2		237 240 220	121 222 180 345 353 245 223 331	empeora
+Q11	3	mi equipo no mantiene una experiencia fluida	0.000000	0.000000	0.000000	0.034434	0.000000	0	0	2			121 180 329 331 101 177 276 167	igual
+Q12	3	una narrativa que consigue involucrarme emocionalmente	0.000000	-0.000000	0.000000	0.000000	-0.033474	2	2	0	180 357	364 142	121 345 324 329 331 342 334 204	empeora
+Q13	3	la aventura mejora cuando no estás solo	0.000000	0.000000	0.000000	0.021787	0.000000	0	0	2			167 180 118 331 177 332 121 225	igual
+Q14	3	al inicio la experiencia exige paciencia para dominarla	-0.200000	-0.166667	-0.181818	-0.833333	-0.175123	3	1	1		408 435	345 235 167 118 121 263 180 220 332	empeora
+Q15	3	la ambientación deslumbra por su belleza	-0.100000	-0.083334	-0.090909	0.000000	-0.085830	2	1	0	180	350 232	472 475 108 405 345 121 353 245 458	empeora

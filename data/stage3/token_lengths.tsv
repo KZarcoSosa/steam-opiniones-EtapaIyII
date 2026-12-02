@@ -1,0 +1,4 @@
+split	docs	mean_tokens	median_tokens	p90_tokens	max_tokens	truncated_at_256	truncated_pct
+train	344	147.1	65	287	2028	40	11.6
+dev	74	130.4	70	277	1117	8	10.8
+test	74	137.4	60	273	1105	9	12.2
