@@ -258,15 +258,15 @@ El checkpoint ajustado (~520 MB) no se sube a GitHub por su tamaño; para usar `
 
 | Entregable | Archivo |
 |---|---|
-| Rankings con embeddings | `data/stage3/embeddings_rankings.tsv` |
-| Comparación por consulta y promedios | `data/stage3/retrieval_comparison.tsv`, `data/stage3/retrieval_averages.tsv` |
-| Casos por consulta (mejora / empeora) | `data/stage3/retrieval_cases.tsv` |
-| Experimentos de ajuste fino | `data/stage3/fine_tuning_experiments.tsv`, `data/stage3/fine_tuning_details.json` |
-| Predicciones finales en test | `data/stage3/classification_predictions.tsv` |
-| Métricas (dev del seleccionado y test) | `data/stage3/classification_metrics.tsv`, `data/stage3/classification_comparison.tsv` |
-| Errores en test y cambios frente a la Etapa II | `data/stage3/test_errors.tsv`, `data/stage3/test_changes.tsv` |
-| Longitud en tokens y truncado | `data/stage3/token_lengths.tsv` |
-| Diagnóstico posterior de agregación (no cambia el sistema) | `tools/diag_agregacion_embeddings.py` |
-| Entorno, versiones, GPU y tiempos | `models/stage3/embeddings_meta.json`, `data/stage3/fine_tuning_details.json`, `data/stage3/final_test_done.json` |
-| Código | `src/stage3_*.py`, `notebooks/etapa3_colab.ipynb` |
+| Rankings con embeddings | [`data/stage3/embeddings_rankings.tsv`](data/stage3/embeddings_rankings.tsv) |
+| Comparación por consulta y promedios | [`data/stage3/retrieval_comparison.tsv`](data/stage3/retrieval_comparison.tsv), [`data/stage3/retrieval_averages.tsv`](data/stage3/retrieval_averages.tsv) |
+| Casos por consulta (mejora / empeora) | [`data/stage3/retrieval_cases.tsv`](data/stage3/retrieval_cases.tsv) |
+| Experimentos de ajuste fino | [`data/stage3/fine_tuning_experiments.tsv`](data/stage3/fine_tuning_experiments.tsv), [`data/stage3/fine_tuning_details.json`](data/stage3/fine_tuning_details.json) |
+| Predicciones finales en test | [`data/stage3/classification_predictions.tsv`](data/stage3/classification_predictions.tsv) |
+| Métricas (dev del seleccionado y test) | [`data/stage3/classification_metrics.tsv`](data/stage3/classification_metrics.tsv), [`data/stage3/classification_comparison.tsv`](data/stage3/classification_comparison.tsv) |
+| Errores en test y cambios frente a la Etapa II | [`data/stage3/test_errors.tsv`](data/stage3/test_errors.tsv), [`data/stage3/test_changes.tsv`](data/stage3/test_changes.tsv) |
+| Longitud en tokens y truncado | [`data/stage3/token_lengths.tsv`](data/stage3/token_lengths.tsv) |
+| Diagnóstico posterior de agregación (no cambia el sistema) | [`tools/diag_agregacion_embeddings.py`](tools/diag_agregacion_embeddings.py) |
+| Entorno, versiones, GPU y tiempos | [`models/stage3/embeddings_meta.json`](models/stage3/embeddings_meta.json), [`data/stage3/fine_tuning_details.json`](data/stage3/fine_tuning_details.json), [`data/stage3/final_test_done.json`](data/stage3/final_test_done.json) |
+| Código | [`src/stage3_common.py`](src/stage3_common.py), [`src/stage3_embeddings.py`](src/stage3_embeddings.py), [`src/stage3_finetune.py`](src/stage3_finetune.py), [`src/stage3_final.py`](src/stage3_final.py), [`src/stage3_app.py`](src/stage3_app.py), [`notebooks/etapa3_colab.ipynb`](notebooks/etapa3_colab.ipynb) |
 
