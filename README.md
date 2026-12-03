@@ -4,14 +4,19 @@ Buscador de opiniones con el **Modelo de Espacio Vectorial (VSM)** y **similitud
 
 **Equipo:** Lecanda Castillo Ángel · Ruiz Martinez Erick · Zarco Sosa Kevin
 
-📄 **Reporte Etapa I:** [`docs/reporte.pdf`](docs/reporte.pdf)  
-📄 **Reporte Etapa II:** [`docs/reporte_etapa2.pdf`](docs/reporte_etapa2.pdf)   
-📄 **Reporte Etapa III:** [`docs/reporte_etapa3.pdf`](docs/reporte_etapa3.pdf)  
- La documentación de la Etapa II (análisis de sentimiento) está en la [última sección](#etapa-ii--análisis-de-sentimiento-supervisado) de este README.
- La documentación de la Etapa III (embeddings y ajuste fino) está en la [sección final](#etapa-iii--recuperación-semántica-y-ajuste-fino-de-un-transformer).
+## Índice
 
+| Etapa | Documentación en este README | Reporte |
+|---|---|---|
+| **I.** Búsqueda con VSM y similitud coseno | [Ir a la Etapa I](#etapa-1) | [`docs/reporte.pdf`](docs/reporte.pdf) |
+| **II.** Análisis de sentimiento supervisado | [Ir a la Etapa II](#etapa-2) | [`docs/reporte_etapa2.pdf`](docs/reporte_etapa2.pdf) |
+| **III.** Embeddings y ajuste fino de un Transformer | [Ir a la Etapa III](#etapa-3) | [`docs/reporte_etapa3.pdf`](docs/reporte_etapa3.pdf) |
 
 ---
+
+<a id="etapa-1"></a>
+
+# Etapa I — Búsqueda con VSM y similitud coseno
 
 ## Dónde está cada entregable (sección 11 — Evidencias)
 
@@ -139,6 +144,8 @@ tests/test_retrieval.py              Pruebas
 
 ---
 
+<a id="etapa-2"></a>
+
 # Etapa II — Análisis de sentimiento supervisado
 
 Clasificación de cada reseña como **positive** o **negative** con aprendizaje automático tradicional (scikit-learn), sin LLMs ni modelos generativos. Se reutilizó el mismo corpus de 492 reseñas, con los mismos `review_id` y sin modificar el benchmark de la Etapa I. El reporte completo está en [`docs/reporte_etapa2.pdf`](docs/reporte_etapa2.pdf).
@@ -193,6 +200,8 @@ En dev, MultinomialNB (C030, lemas + negación) obtuvo 0.7432 y LogisticRegressi
 
 ---
 
+<a id="etapa-3"></a>
+
 # Etapa III — Recuperación semántica y ajuste fino de un Transformer
 
 | Tarea | Modelo | Comparación |
@@ -200,7 +209,7 @@ En dev, MultinomialNB (C030, lemas + negación) obtuvo 0.7432 y LogisticRegressi
 | **A. Recuperación con embeddings** | `intfloat/multilingual-e5-small` (sin ajuste fino), prefijos `query:` / `passage:` | Mejor configuración léxica de la Etapa I (`review \| unigram \| tfidf`) con las 15 consultas y los qrels congelados |
 | **B. Ajuste fino supervisado** | `distilbert/distilbert-base-multilingual-cased` + cabeza de clasificación (`AutoModelForSequenceClassification` + `Trainer`) | Mejor clasificador de la Etapa II (LinearSVC C014) en la misma partición de test |
 
-## Resultados
+## Resultados de la Etapa III
 
 **Tarea A (15 consultas, promedios):**
 
