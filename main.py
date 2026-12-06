@@ -29,6 +29,7 @@ Interfaz del proyecto (sección 10: comandos claramente separados).
     python main.py finetune                    # FT01-FT03 con train, selección por macro-F1 en dev
     python main.py finetune-test               # evaluación única en test y comparación con la Etapa II
     python main.py early-stopping              # FT04: hasta 10 épocas, se detiene si dev macro-F1 deja de mejorar
+    python main.py embeddings-variants         # Tarea A: traslapes y modelos más potentes (A1-A4)
     python main.py classify --text "..." | --id 57
     python main.py stage3                      # resumen de recuperación y clasificación
 
@@ -61,6 +62,7 @@ COMMANDS = {
     "finetune": "stage3_finetune.py",
     "finetune-test": "stage3_final.py",
     "early-stopping": "stage3_early_stopping.py",
+    "embeddings-variants": "stage3_embeddings_variants.py",
     "classify": ("stage3_app.py", "classify"),
     "stage3": ("stage3_app.py", "summary"),
 }

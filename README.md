@@ -226,8 +226,9 @@ Los embeddings no superan a la Etapa I (solo mejoran Q05). Las causas principale
 |---|---|---|---|
 | Etapa II mejor (LinearSVC C014) | **0.7432** | 0.7432 | 0.7421 |
 | Ajuste fino FT03 (DistilBERT multilingüe, lr 3e-5, 5 épocas) | 0.7295 | **0.7703** | **0.7702** |
+| Ajuste fino FT04 (igual que FT03 con parada temprana: mejor época 4 de 6) | **0.7692** | sin evaluar | sin evaluar |
 
-El ajuste fino mejora en test (sobre todo la clase negativa), pero la diferencia no es concluyente (McNemar p = 0.85; en dev el orden es el contrario).
+El ajuste fino mejora en test (sobre todo la clase negativa), pero la diferencia no es concluyente (McNemar p = 0.85; en dev el orden es el contrario). FT04, sugerido por el profesor, revisa el macro-F1 en dev época por época y se detiene cuando deja de mejorar: el mejor punto es la época 4 (dev 0.769) y desde la época 5 el modelo sobreajusta. Se hizo después de evaluar test, así que solo tiene resultados en dev (`python main.py early-stopping`).
 
 📄 **Reporte Etapa III:** [`docs/reporte_etapa3.pdf`](docs/reporte_etapa3.pdf)
 
@@ -249,6 +250,7 @@ La forma más sencilla es el cuaderno [`notebooks/etapa3_colab.ipynb`](notebooks
 | `python main.py search --engine semantic --query "..."` | Búsqueda semántica (Top-10 con ID y coseno); `--engine lexical` usa la Etapa I; también `--qid Q11` o `--nivel 3` |
 | `python main.py finetune` | FT01–FT03 con train, evaluación en dev y selección |
 | `python main.py finetune-test` | Evaluación única en test y comparación con la Etapa II |
+| `python main.py early-stopping` | FT04: hasta 10 épocas; se detiene si el macro-F1 en dev deja de mejorar 2 épocas seguidas |
 | `python main.py classify --text "..."` / `--id 57` | Clase predicha por el modelo ajustado para un texto nuevo o una reseña del corpus |
 | `python main.py stage3` | Resumen: comparación de recuperación y métricas de clasificación |
 
@@ -265,8 +267,9 @@ El checkpoint ajustado (~520 MB) no se sube a GitHub por su tamaño; para usar `
 | Predicciones finales en test | [`data/stage3/classification_predictions.tsv`](data/stage3/classification_predictions.tsv) |
 | Métricas (dev del seleccionado y test) | [`data/stage3/classification_metrics.tsv`](data/stage3/classification_metrics.tsv), [`data/stage3/classification_comparison.tsv`](data/stage3/classification_comparison.tsv) |
 | Errores en test y cambios frente a la Etapa II | [`data/stage3/test_errors.tsv`](data/stage3/test_errors.tsv), [`data/stage3/test_changes.tsv`](data/stage3/test_changes.tsv) |
+| Parada temprana época por época (FT04) | [`data/stage3/early_stopping_epochs.tsv`](data/stage3/early_stopping_epochs.tsv), [`data/stage3/early_stopping_summary.json`](data/stage3/early_stopping_summary.json) |
 | Longitud en tokens y truncado | [`data/stage3/token_lengths.tsv`](data/stage3/token_lengths.tsv) |
 | Diagnóstico posterior de agregación (no cambia el sistema) | [`tools/diag_agregacion_embeddings.py`](tools/diag_agregacion_embeddings.py) |
 | Entorno, versiones, GPU y tiempos | [`models/stage3/embeddings_meta.json`](models/stage3/embeddings_meta.json), [`data/stage3/fine_tuning_details.json`](data/stage3/fine_tuning_details.json), [`data/stage3/final_test_done.json`](data/stage3/final_test_done.json) |
-| Código | [`src/stage3_common.py`](src/stage3_common.py), [`src/stage3_embeddings.py`](src/stage3_embeddings.py), [`src/stage3_finetune.py`](src/stage3_finetune.py), [`src/stage3_final.py`](src/stage3_final.py), [`src/stage3_app.py`](src/stage3_app.py), [`notebooks/etapa3_colab.ipynb`](notebooks/etapa3_colab.ipynb) |
+| Código | [`src/stage3_common.py`](src/stage3_common.py), [`src/stage3_embeddings.py`](src/stage3_embeddings.py), [`src/stage3_finetune.py`](src/stage3_finetune.py), [`src/stage3_final.py`](src/stage3_final.py), [`src/stage3_app.py`](src/stage3_app.py), [`src/stage3_early_stopping.py`](src/stage3_early_stopping.py), [`notebooks/etapa3_colab.ipynb`](notebooks/etapa3_colab.ipynb) |
 
