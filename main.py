@@ -28,6 +28,7 @@ Interfaz del proyecto (sección 10: comandos claramente separados).
     python main.py search --engine semantic --query "..."   # o --engine lexical (Etapa I)
     python main.py finetune                    # FT01-FT03 con train, selección por macro-F1 en dev
     python main.py finetune-test               # evaluación única en test y comparación con la Etapa II
+    python main.py early-stopping              # FT04: hasta 10 épocas, se detiene si dev macro-F1 deja de mejorar
     python main.py classify --text "..." | --id 57
     python main.py stage3                      # resumen de recuperación y clasificación
 
@@ -59,6 +60,7 @@ COMMANDS = {
     "embeddings": "stage3_embeddings.py",
     "finetune": "stage3_finetune.py",
     "finetune-test": "stage3_final.py",
+    "early-stopping": "stage3_early_stopping.py",
     "classify": ("stage3_app.py", "classify"),
     "stage3": ("stage3_app.py", "summary"),
 }

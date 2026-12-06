@@ -229,7 +229,7 @@ Los embeddings no superan a la Etapa I (solo mejoran Q05). Las causas principale
 
 El ajuste fino mejora en test (sobre todo la clase negativa), pero la diferencia no es concluyente (McNemar p = 0.85; en dev el orden es el contrario).
 
-📄 **Reporte Etapa III:** [`docs/reporte_etapa3.pdf`](docs/reporte_etapa3.pdf) (versión editable: [`docs/reporte_etapa3.docx`](docs/reporte_etapa3.docx))
+📄 **Reporte Etapa III:** [`docs/reporte_etapa3.pdf`](docs/reporte_etapa3.pdf)
 
 ## Protocolo
 
