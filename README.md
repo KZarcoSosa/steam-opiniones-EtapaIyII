@@ -215,10 +215,13 @@ En dev, MultinomialNB (C030, lemas + negación) obtuvo 0.7432 y LogisticRegressi
 
 | Sistema | P@10 | R@10 | F1@10 | MRR | nDCG@10 |
 |---|---|---|---|---|---|
-| Etapa I mejor (`review \| unigram \| tfidf`) | **0.273** | **0.228** | **0.248** | **0.591** | **0.274** |
-| Embeddings (`multilingual-e5-small`) | 0.147 | 0.122 | 0.133 | 0.292 | 0.136 |
+| Etapa I mejor (`review \| unigram \| tfidf`) | **0.273** | **0.228** | **0.248** | 0.591 | 0.274 |
+| A1 · Embeddings `multilingual-e5-small` (versión 1) | 0.147 | 0.122 | 0.133 | 0.292 | 0.136 |
+| A2 · e5-small + ventanas con traslape, mejor ventana | 0.187 | 0.156 | 0.170 | 0.360 | 0.177 |
+| A3 · `multilingual-e5-base` + traslape, mejor ventana | 0.260 | 0.217 | 0.236 | **0.691** | **0.301** |
+| A4 · `BAAI/bge-m3` (hasta 8,192 tokens) | 0.173 | 0.144 | 0.158 | 0.417 | 0.175 |
 
-Los embeddings no superan a la Etapa I (solo mejoran Q05). Las causas principales son el sesgo hacia reseñas largas al promediar fragmentos y los juicios de relevancia incompletos (detalle por nivel y casos en el reporte, sección 3).
+La versión 1 (A1) no supera a la Etapa I (solo mejora Q05) por el sesgo hacia reseñas largas al promediar fragmentos y por los juicios de relevancia incompletos. Con las mejoras sugeridas por el profesor (`python main.py embeddings-variants`), tomar la mejor ventana con traslape corrige el sesgo (A2) y un modelo más potente (A3, e5-base) supera a la Etapa I en nDCG@10 y MRR, sobre todo en consultas medias y difíciles. Como las variantes se midieron con las mismas 15 consultas de evaluación, se reportan todas y A1 se mantiene como resultado oficial (reporte, secciones 3.4 y 3.5).
 
 **Tarea B (misma partición de test, 74 reseñas):**
 
@@ -250,6 +253,7 @@ La forma más sencilla es el cuaderno [`notebooks/etapa3_colab.ipynb`](notebooks
 | `python main.py search --engine semantic --query "..."` | Búsqueda semántica (Top-10 con ID y coseno); `--engine lexical` usa la Etapa I; también `--qid Q11` o `--nivel 3` |
 | `python main.py finetune` | FT01–FT03 con train, evaluación en dev y selección |
 | `python main.py finetune-test` | Evaluación única en test y comparación con la Etapa II |
+| `python main.py embeddings-variants` | Tarea A: A1 (versión 1), A2 traslape, A3 e5-base y A4 bge-m3 con el mismo benchmark |
 | `python main.py early-stopping` | FT04: hasta 10 épocas; se detiene si el macro-F1 en dev deja de mejorar 2 épocas seguidas |
 | `python main.py classify --text "..."` / `--id 57` | Clase predicha por el modelo ajustado para un texto nuevo o una reseña del corpus |
 | `python main.py stage3` | Resumen: comparación de recuperación y métricas de clasificación |
@@ -267,9 +271,10 @@ El checkpoint ajustado (~520 MB) no se sube a GitHub por su tamaño; para usar `
 | Predicciones finales en test | [`data/stage3/classification_predictions.tsv`](data/stage3/classification_predictions.tsv) |
 | Métricas (dev del seleccionado y test) | [`data/stage3/classification_metrics.tsv`](data/stage3/classification_metrics.tsv), [`data/stage3/classification_comparison.tsv`](data/stage3/classification_comparison.tsv) |
 | Errores en test y cambios frente a la Etapa II | [`data/stage3/test_errors.tsv`](data/stage3/test_errors.tsv), [`data/stage3/test_changes.tsv`](data/stage3/test_changes.tsv) |
+| Variantes de la Tarea A (A1 a A4) | [`data/stage3/embeddings_variants_averages.tsv`](data/stage3/embeddings_variants_averages.tsv), [`data/stage3/embeddings_variants_metrics.tsv`](data/stage3/embeddings_variants_metrics.tsv), [`data/stage3/embeddings_variants_rankings.tsv`](data/stage3/embeddings_variants_rankings.tsv), [`data/stage3/embeddings_variants_run.json`](data/stage3/embeddings_variants_run.json) |
 | Parada temprana época por época (FT04) | [`data/stage3/early_stopping_epochs.tsv`](data/stage3/early_stopping_epochs.tsv), [`data/stage3/early_stopping_summary.json`](data/stage3/early_stopping_summary.json) |
 | Longitud en tokens y truncado | [`data/stage3/token_lengths.tsv`](data/stage3/token_lengths.tsv) |
 | Diagnóstico posterior de agregación (no cambia el sistema) | [`tools/diag_agregacion_embeddings.py`](tools/diag_agregacion_embeddings.py) |
 | Entorno, versiones, GPU y tiempos | [`models/stage3/embeddings_meta.json`](models/stage3/embeddings_meta.json), [`data/stage3/fine_tuning_details.json`](data/stage3/fine_tuning_details.json), [`data/stage3/final_test_done.json`](data/stage3/final_test_done.json) |
-| Código | [`src/stage3_common.py`](src/stage3_common.py), [`src/stage3_embeddings.py`](src/stage3_embeddings.py), [`src/stage3_finetune.py`](src/stage3_finetune.py), [`src/stage3_final.py`](src/stage3_final.py), [`src/stage3_app.py`](src/stage3_app.py), [`src/stage3_early_stopping.py`](src/stage3_early_stopping.py), [`notebooks/etapa3_colab.ipynb`](notebooks/etapa3_colab.ipynb) |
+| Código | [`src/stage3_common.py`](src/stage3_common.py), [`src/stage3_embeddings.py`](src/stage3_embeddings.py), [`src/stage3_finetune.py`](src/stage3_finetune.py), [`src/stage3_final.py`](src/stage3_final.py), [`src/stage3_app.py`](src/stage3_app.py), [`src/stage3_early_stopping.py`](src/stage3_early_stopping.py), [`src/stage3_embeddings_variants.py`](src/stage3_embeddings_variants.py), [`notebooks/etapa3_colab.ipynb`](notebooks/etapa3_colab.ipynb) |
 
